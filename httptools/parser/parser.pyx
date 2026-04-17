@@ -41,8 +41,6 @@ cdef class HttpParser:
 
         object _last_error
 
-        Py_buffer py_buf
-
     def __cinit__(self):
         self._cparser = <cparser.llhttp_t*> \
                                 PyMem_Malloc(sizeof(cparser.llhttp_t))
@@ -206,6 +204,7 @@ cdef class HttpParser:
         cdef:
             size_t data_len
             cparser.llhttp_errno_t err
+            Py_buffer py_buf
             Py_buffer *buf
             bint owning_buf = False
             const char* err_pos
@@ -219,7 +218,7 @@ cdef class HttpParser:
                 data_len)
 
         else:
-            buf = &self.py_buf
+            buf = &py_buf
             PyObject_GetBuffer(data, buf, PyBUF_SIMPLE)
             owning_buf = True
             data_len = <size_t>buf.len
